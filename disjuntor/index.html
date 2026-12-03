@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Disjuntor em 3D</title>
+<style>
+/* VOICE: bancada de aula, direto e claro
+   IDEA: a peça aberta sobre a bancada, com etiquetas como numa ficha técnica
+   PICTURE: o disjuntor 3D ocupa a tela, controles grandes embaixo
+   COLOUR and TYPE: azul SENAI #1f3a8a, branco, laranja só para o arco; Inter
+   LAYOUT: título curto, visor 3D, botões, legenda do passo a passo */
+:root{--azul:#1f3a8a;--tinta:#111827;--fundo:#f3f5f8;--linha:#d5dbe5;--arco:#f59e0b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--fundo);color:var(--tinta);font:16px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:14px 16px 6px;display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:22px;line-height:1.1;color:var(--azul)}
+header p{margin:0;font-size:13px;color:#4b5563}
+model-viewer{width:100%;height:58vh;min-height:340px;background:radial-gradient(circle at 50% 40%,#fff 0,#e9edf3 70%);--poster-color:transparent}
+.hs{background:#fff;border:1.5px solid var(--azul);color:var(--azul);border-radius:14px;padding:3px 9px;font:600 12px/1.2 Inter,system-ui,sans-serif;white-space:nowrap;box-shadow:0 2px 6px #0002;transform:translate(10px,-50%);pointer-events:none}
+.hs::before{content:'';position:absolute;left:-7px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--azul)}
+.hs[data-visible=false]{opacity:0}
+.fechado .hs.dentro{display:none}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px}
+button{flex:1 1 140px;min-height:48px;border-radius:12px;border:1.5px solid var(--azul);background:#fff;color:var(--azul);font:600 15px Inter,system-ui,sans-serif;cursor:pointer}
+button.cheio{background:var(--azul);color:#fff}
+button:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
+#ar{background:#111827;border-color:#111827;color:#fff}
+.passo{margin:0 16px 20px;background:#fff;border:1px solid var(--linha);border-radius:14px;padding:14px 16px}
+.passo h2{margin:0 0 6px;font-size:17px}
+.passo ol{margin:0;padding-left:20px}
+.passo li{margin:4px 0;color:#9ca3af;transition:color .3s}
+.passo li.on{color:var(--tinta);font-weight:600}
+.nota{font-size:13px;color:#6b7280;margin:8px 0 0}
+</style>
+<script type="module" src="../lib/model-viewer.min.js"></script>
+</head>
+<body>
+<header><h1>Disjuntor termomagnético</h1><p>Gire com o dedo · aproxime com dois dedos</p></header>
+
+<model-viewer id="mv" src="disjuntor.glb" alt="Disjuntor monopolar em corte, mostrando as peças internas"
+  camera-controls touch-action="pan-y" shadow-intensity="1" exposure="1.05" environment-image="neutral"
+  camera-orbit="62deg 78deg auto" field-of-view="30deg"
+  ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" ar-placement="floor">
+  <div class="hs" slot="hotspot-alavanca" data-position="0 0.054 0.072" data-normal="0 0 1">Alavanca</div>
+  <div class="hs dentro" slot="hotspot-bobina" data-position="0.009 0.058 0.022" data-normal="1 0 0">Bobina · curto-circuito</div>
+  <div class="hs dentro" slot="hotspot-bimetal" data-position="0.009 0.027 0.042" data-normal="1 0 0">Bimetal · sobrecarga</div>
+  <div class="hs dentro" slot="hotspot-contatos" data-position="0.009 0.044 0.019" data-normal="1 0 0">Contatos</div>
+  <div class="hs dentro" slot="hotspot-camara" data-position="0.009 0.029 0.014" data-normal="1 0 0">Câmara de extinção</div>
+  <div class="hs dentro" slot="hotspot-borne" data-position="0.009 0.009 0.031" data-normal="1 0 0">Borne</div>
+  <button slot="ar-button" id="ar">Ver na mesa</button>
+</model-viewer>
+
+<div class="ctl">
+  <button id="sobre" class="cheio">Sobrecarga</button>
+  <button id="curto" class="cheio">Curto-circuito</button>
+  <button id="liga">Ligar de novo</button>
+  <button id="casca">Fechar a carcaça</button>
+</div>
+
+<section class="passo" aria-live="polite">
+  <h2 id="tit">Escolha um defeito para ver o disjuntor agir</h2>
+  <ol id="lista"><li class="on">Toque em <b>Sobrecarga</b> ou <b>Curto-circuito</b>.</li><li>Use <b>Ver na mesa</b> para colocar a peça na bancada pela câmera.</li></ol>
+  <p class="nota" id="nota"></p>
+</section>
+
+<script>
+{
+const mv = document.getElementById('mv');
+const tit = document.getElementById('tit'), lista = document.getElementById('lista'), nota = document.getElementById('nota');
+const roteiros = {
+  Sobrecarga: { t: 'Sobrecarga: o disparo térmico', n: 'Na vida real leva de segundos a minutos, conforme o tamanho da sobrecarga.', p: [
+    [0, 'A corrente passa um pouco do valor nominal por bastante tempo.'],
+    [0.6, 'O bimetal esquenta. As duas lâminas dilatam diferente e ele entorta.'],
+    [2.5, 'O bimetal empurra a barra de disparo e solta o mecanismo.'],
+    [2.8, 'A mola abre o contato e a alavanca desce: circuito desligado.']] },
+  CurtoCircuito: { t: 'Curto-circuito: o disparo magnético', n: 'Na vida real acontece em poucos milésimos de segundo. A animação está em câmera lenta.', p: [
+    [0, 'A corrente sobe muitas vezes acima do normal, de uma vez.'],
+    [0.45, 'A bobina cria um campo magnético forte e puxa o êmbolo.'],
+    [0.65, 'O êmbolo bate no contato móvel e abre o circuito. Surge o arco elétrico.'],
+    [0.9, 'A câmara de extinção divide e resfria o arco até ele apagar. A alavanca desce.']] },
+  Ligar: { t: 'Religando', n: 'Antes de religar, descubra e corrija a causa do desligamento.', p: [[0, 'A alavanca sobe, a mola é armada e os contatos fecham.']] },
+};
+let timer = 0, aberto = true, vidro = null;
+function mostra(nome){
+  const r = roteiros[nome]; tit.textContent = r.t; nota.textContent = r.n;
+  lista.innerHTML = r.p.map(([, s]) => '<li>' + s + '</li>').join('');
+  cancelAnimationFrame(timer);
+  const li = [...lista.children], t0 = performance.now();
+  const passo = () => { const t = (performance.now() - t0) / 1000; r.p.forEach(([s], i) => li[i].classList.toggle('on', t >= s)); if (t < 6) timer = requestAnimationFrame(passo); };
+  passo();
+}
+function toca(nome){ mv.animationName = nome; mv.currentTime = 0; mv.play({ repetitions: 1 }); mostra(nome); }
+let desligado = false;
+async function dispara(nome){
+  if (desligado) { mv.animationName = 'Ligar'; mv.currentTime = 0; mv.play({ repetitions: 1 }); await new Promise(r => setTimeout(r, 1300)); }
+  toca(nome); desligado = true;
+}
+document.getElementById('sobre').onclick = () => dispara('Sobrecarga');
+document.getElementById('curto').onclick = () => dispara('CurtoCircuito');
+document.getElementById('liga').onclick = () => { if (!desligado) return; toca('Ligar'); desligado = false; };
+document.getElementById('casca').onclick = (e) => {
+  if (!vidro) return; aberto = !aberto;
+  vidro.pbrMetallicRoughness.setBaseColorFactor([0.93, 0.94, 0.95, aberto ? 0.22 : 1]);
+  vidro.setAlphaMode(aberto ? 'BLEND' : 'OPAQUE');
+  mv.classList.toggle('fechado', !aberto);
+  e.target.textContent = aberto ? 'Fechar a carcaça' : 'Ver por dentro';
+};
+mv.addEventListener('load', () => { vidro = mv.model.materials.find(m => m.name === 'Carcaca'); mv.pause(); });
+}
+</script>
+</body>
+</html>

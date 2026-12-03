@@ -1,0 +1,7 @@
+<!DOCTYPE html><html><body><p>Gera o alvo.mind a partir do alvo.png (abra por um servidor local).</p><img id="i" src="../disjuntor/alvo.png" width="300">
+<script type="module">
+import { Compiler } from '../lib/mindar/mindar-image.prod.js';
+const img = document.getElementById('i'); await img.decode();
+const c = new Compiler(); await c.compileImageTargets([img], p => console.log('progresso', p.toFixed(0)));
+const blob = new Blob([await c.exportData()]); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'alvo.mind'; a.textContent = 'Baixar alvo.mind'; document.body.append(a);
+</script></body></html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Disjuntor em holograma</title>
+<style>
+/* VOICE: bancada de aula, direto
+   IDEA: a peça saindo do papel da apostila
+   PICTURE: a imagem da câmera em tela cheia, com o disjuntor por cima
+   COLOUR and TYPE: azul #1f3a8a, branco, Inter
+   LAYOUT: aviso no topo, botões grandes no rodapé */
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;font:16px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#111827}
+#ar{position:fixed;inset:0}
+.topo{position:fixed;top:0;left:0;right:0;z-index:5;padding:10px 12px;pointer-events:none}
+.aviso{background:#fffffff0;border-radius:12px;padding:8px 12px;font-weight:600;font-size:14px;box-shadow:0 2px 10px #0004}
+.aviso small{display:block;font-weight:500;color:#4b5563;font-size:13px}
+.rod{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:10px 10px calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr;gap:8px;background:linear-gradient(transparent,#0008 35%)}
+button{min-height:48px;border-radius:12px;border:0;background:#fff;color:#1f3a8a;font:700 15px Inter,system-ui,sans-serif;box-shadow:0 2px 8px #0005}
+button.cheio{background:#1f3a8a;color:#fff}
+#inicio{position:fixed;inset:0;z-index:10;background:#f3f5f8;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:24px;text-align:center}
+#inicio h1{margin:0;color:#1f3a8a;font-size:28px;line-height:1.1}
+#inicio p{margin:0;color:#374151}
+#inicio button{min-height:56px;font-size:17px}
+#inicio .nota{font-size:13px;color:#6b7280}
+.mindar-ui-overlay{display:none!important}
+</style>
+<script type="importmap">{"imports":{"three":"../lib/three/three.module.js","three/addons/":"../lib/three/addons/"}}</script>
+</head>
+<body>
+<div id="inicio">
+  <h1>Disjuntor em holograma</h1>
+  <p>Deixe a figura <b>DISJUNTOR</b> da apostila na mesa, bem iluminada. Depois aponte a câmera para ela.</p>
+  <button id="abrir" class="cheio">Abrir a câmera</button>
+  <p class="nota">Se a câmera não abrir, toque nos três pontinhos e escolha "Abrir no Chrome" ou "Abrir no Safari".</p>
+</div>
+<div id="ar"></div>
+<div class="topo"><div class="aviso" id="aviso">Procurando a figura…<small>Mantenha a figura inteira na tela</small></div></div>
+<div class="rod">
+  <button id="sobre" class="cheio">Sobrecarga</button>
+  <button id="curto" class="cheio">Curto-circuito</button>
+  <button id="liga">Ligar de novo</button>
+  <button id="casca">Fechar a carcaça</button>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MindARThree } from '../lib/mindar/mindar-image-three.prod.js';
+{
+const aviso = document.getElementById('aviso');
+const frases = {
+  Sobrecarga: ['Sobrecarga: o bimetal esquenta e entorta…', 'O bimetal solta o mecanismo: o disjuntor desarma.'],
+  CurtoCircuito: ['Curto-circuito: a bobina puxa o êmbolo…', 'O contato abre, o arco vai para a câmara de extinção e apaga.'],
+  Ligar: ['Religado. Antes de religar, corrija a causa do defeito.', ''],
+};
+const fala = (t, s = '') => { aviso.innerHTML = ''; aviso.append(t); if (s) { const m = document.createElement('small'); m.textContent = s; aviso.append(m); } };
+
+let mixer, clips = {}, acao, vidro, desligado = false, aberto = true, achou = false;
+
+async function iniciar() {
+  document.getElementById('inicio').style.display = 'none';
+  const mind = new MindARThree({ container: document.getElementById('ar'), imageTargetSrc: 'alvo.mind', uiScanning: 'no', uiLoading: 'no', filterMinCF: 0.0001, filterBeta: 0.001 });
+  const { renderer, scene, camera } = mind;
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 2.2));
+  const sol = new THREE.DirectionalLight(0xffffff, 2.2); sol.position.set(0.5, -1, 2); scene.add(sol);
+
+  const gltf = await new GLTFLoader().loadAsync('disjuntor.glb');
+  // deitado sobre a folha, com o lado aberto virado para a câmera, flutuando acima do papel
+  const peca = gltf.scene; peca.rotation.y = -Math.PI / 2;
+  const caixa = new THREE.Group(); caixa.add(peca);
+  caixa.scale.setScalar(5.5); caixa.position.set(0.1925, -0.234, 0.1);
+  const anchor = mind.addAnchor(0); anchor.group.add(caixa);
+  peca.traverse(o => { if (o.material && o.material.name === 'Carcaca') vidro = o.material; });
+
+  mixer = new THREE.AnimationMixer(peca);
+  for (const c of gltf.animations) clips[c.name] = c;
+
+  anchor.onTargetFound = () => { achou = true; fala('Achei! Toque em Sobrecarga ou Curto-circuito.', 'Gire a folha para ver a peça por outros lados'); };
+  anchor.onTargetLost = () => { achou = false; fala('Procurando a figura…', 'Mantenha a figura inteira na tela'); };
+
+  try { await mind.start(); }
+  catch (e) { fala('Não consegui abrir a câmera.', 'Permita o uso da câmera ou abra o link no Chrome/Safari.'); return; }
+  const relogio = new THREE.Clock();
+  renderer.setAnimationLoop(() => { mixer.update(relogio.getDelta()); renderer.render(scene, camera); });
+}
+
+function toca(nome) {
+  if (!mixer) return;
+  mixer.stopAllAction();
+  acao = mixer.clipAction(clips[nome]); acao.reset(); acao.setLoop(THREE.LoopOnce, 1); acao.clampWhenFinished = true; acao.play();
+  const [a, b] = frases[nome]; fala(a);
+  if (b) setTimeout(() => fala(a, b), nome === 'Sobrecarga' ? 2800 : 900);
+}
+async function dispara(nome) {
+  if (desligado) { toca('Ligar'); await new Promise(r => setTimeout(r, 1300)); }
+  toca(nome); desligado = true;
+}
+document.getElementById('abrir').onclick = iniciar;
+document.getElementById('sobre').onclick = () => dispara('Sobrecarga');
+document.getElementById('curto').onclick = () => dispara('CurtoCircuito');
+document.getElementById('liga').onclick = () => { if (desligado) { toca('Ligar'); desligado = false; } };
+document.getElementById('casca').onclick = (e) => {
+  if (!vidro) return; aberto = !aberto;
+  vidro.opacity = aberto ? 0.3 : 1; vidro.transparent = aberto; vidro.depthWrite = !aberto; vidro.needsUpdate = true;
+  e.target.textContent = aberto ? 'Fechar a carcaça' : 'Ver por dentro';
+};
+}
+</script>
+</body>
+</html>
