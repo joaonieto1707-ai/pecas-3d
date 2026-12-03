@@ -3,110 +3,248 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Disjuntor em 3D</title>
+<title>Minidisjuntor WEG MDW-C16 em 3D</title>
 <style>
-/* VOICE: bancada de aula, direto e claro
-   IDEA: a peça aberta sobre a bancada, com etiquetas como numa ficha técnica
-   PICTURE: o disjuntor 3D ocupa a tela, controles grandes embaixo
-   COLOUR and TYPE: azul SENAI #1f3a8a, branco, laranja só para o arco; Inter
-   LAYOUT: título curto, visor 3D, botões, legenda do passo a passo */
-:root{--azul:#1f3a8a;--tinta:#111827;--fundo:#f3f5f8;--linha:#d5dbe5;--arco:#f59e0b}
+/* VOICE: bancada de aula, frases curtas e diretas
+   IDEA: a peça aberta sobre a bancada, como numa ficha técnica que se mexe
+   PICTURE: o disjuntor em corte ocupa a tela; a corrente corre por dentro
+   COLOUR and TYPE: azul #1f3a8a e branco; laranja só para calor e arco; Inter
+   LAYOUT: título curto, visor 3D, abas Funcionamento / Por dentro / Ficha técnica */
+:root{--azul:#1f3a8a;--azul2:#e8eefc;--tinta:#111827;--t2:#4b5563;--fundo:#f3f5f8;--linha:#d5dbe5;--verde:#15803d;--verm:#b91c1c}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--fundo);color:var(--tinta);font:16px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-header{padding:14px 16px 6px;display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
-h1{margin:0;font-size:22px;line-height:1.1;color:var(--azul)}
-header p{margin:0;font-size:13px;color:#4b5563}
-model-viewer{width:100%;height:58vh;min-height:340px;background:radial-gradient(circle at 50% 40%,#fff 0,#e9edf3 70%);--poster-color:transparent}
-.hs{background:#fff;border:1.5px solid var(--azul);color:var(--azul);border-radius:14px;padding:3px 9px;font:600 12px/1.2 Inter,system-ui,sans-serif;white-space:nowrap;box-shadow:0 2px 6px #0002;transform:translate(10px,-50%);pointer-events:none}
+header{padding:14px 16px 8px}
+header small{display:block;font-size:13px;color:var(--t2)}
+h1{margin:2px 0 0;font-size:24px;line-height:1.1;color:var(--azul)}
+model-viewer{display:block;width:100%;height:56vh;min-height:330px;max-height:640px;background:radial-gradient(circle at 50% 38%,#fff 0,#e6ebf2 72%);--progress-bar-color:var(--azul)}
+.hs{position:relative;background:#fff;border:1.5px solid var(--azul);color:var(--azul);border-radius:14px;padding:3px 9px;font:600 12px/1.2 Inter,system-ui,sans-serif;white-space:nowrap;box-shadow:0 2px 6px #0002;transform:translate(10px,-50%);pointer-events:none;transition:opacity .25s}
 .hs::before{content:'';position:absolute;left:-7px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--azul)}
-.hs[data-visible=false]{opacity:0}
-.fechado .hs.dentro{display:none}
-.ctl{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px}
-button{flex:1 1 140px;min-height:48px;border-radius:12px;border:1.5px solid var(--azul);background:#fff;color:var(--azul);font:600 15px Inter,system-ui,sans-serif;cursor:pointer}
-button.cheio{background:var(--azul);color:#fff}
+.hs.extra{opacity:0}
+.fechado .hs.dentro{opacity:0}
+.tour .hs{opacity:0}
+.tour .hs.ativo{opacity:1;background:var(--azul);color:#fff}
+.estado{position:absolute;left:12px;top:12px;background:#fff;border-radius:20px;padding:5px 11px;font-size:13px;font-weight:600;box-shadow:0 1px 5px #0002;display:flex;gap:6px;align-items:center}
+.estado i{width:9px;height:9px;border-radius:50%;background:var(--verde)}
+.estado.off i{background:var(--verm)}
+#ar{position:absolute;right:12px;bottom:12px;min-height:44px;padding:0 16px;border-radius:22px;border:0;background:#111827;color:#fff;font:600 15px Inter,system-ui,sans-serif}
+.abas{display:flex;gap:4px;padding:10px 12px 0;position:sticky;top:0;background:var(--fundo);z-index:3}
+.abas button{flex:1;min-height:44px;border:0;border-bottom:3px solid transparent;background:none;color:var(--t2);font:600 15px Inter,system-ui,sans-serif;cursor:pointer}
+.abas button[aria-selected=true]{color:var(--azul);border-bottom-color:var(--azul)}
+.painel{padding:12px 16px 24px}
+.painel[hidden]{display:none}
+.bts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.bt{min-height:48px;border-radius:12px;border:1.5px solid var(--azul);background:#fff;color:var(--azul);font:600 15px Inter,system-ui,sans-serif;cursor:pointer;padding:0 12px}
+.bt.cheio{background:var(--azul);color:#fff}
+.bt:disabled{opacity:.45}
 button:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
-#ar{background:#111827;border-color:#111827;color:#fff}
-.passo{margin:0 16px 20px;background:#fff;border:1px solid var(--linha);border-radius:14px;padding:14px 16px}
-.passo h2{margin:0 0 6px;font-size:17px}
-.passo ol{margin:0;padding-left:20px}
-.passo li{margin:4px 0;color:#9ca3af;transition:color .3s}
-.passo li.on{color:var(--tinta);font-weight:600}
-.nota{font-size:13px;color:#6b7280;margin:8px 0 0}
+.cartao{margin-top:12px;background:#fff;border:1px solid var(--linha);border-radius:14px;padding:14px 16px}
+.cartao h2{margin:0 0 6px;font-size:18px;line-height:1.25}
+.cartao ol{margin:0;padding-left:20px}
+.cartao li{margin:5px 0;color:#9ca3af;transition:color .3s}
+.cartao li.on{color:var(--tinta);font-weight:600}
+.nota{font-size:13px;color:var(--t2);margin:8px 0 0}
+.chk{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:15px}
+.chk input{width:22px;height:22px;accent-color:var(--azul)}
+.passo-n{font-size:13px;font-weight:600;color:var(--azul)}
+.passo-t{margin:4px 0 0;font-size:16px}
+.passo-t b{color:var(--azul)}
+.nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.pontos{display:flex;gap:5px;justify-content:center;margin-top:10px}
+.pontos i{width:7px;height:7px;border-radius:50%;background:#cbd5e1}
+.pontos i.on{background:var(--azul)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--linha);vertical-align:top}
+th{width:44%;color:var(--t2);font-weight:500}
+td{font-weight:600}
+@media(max-width:600px){h1{font-size:21px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script type="module" src="../lib/model-viewer.min.js"></script>
 </head>
 <body>
-<header><h1>Disjuntor termomagnético</h1><p>Gire com o dedo · aproxime com dois dedos</p></header>
+<header><small>Peças em 3D · Proteção de circuitos</small><h1>Minidisjuntor WEG MDW-C16</h1></header>
 
-<model-viewer id="mv" src="disjuntor.glb" alt="Disjuntor monopolar em corte, mostrando as peças internas"
+<model-viewer id="mv" src="disjuntor.glb" alt="Minidisjuntor monopolar em corte, com as peças internas e a corrente passando"
   camera-controls touch-action="pan-y" shadow-intensity="1" exposure="1.05" environment-image="neutral"
-  camera-orbit="62deg 78deg auto" field-of-view="30deg"
+  camera-orbit="58deg 76deg auto" field-of-view="30deg" interpolation-decay="120"
+  autoplay animation-name="Ligado" animation-crossfade-duration="150"
   ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" ar-placement="floor">
-  <div class="hs" slot="hotspot-alavanca" data-position="0 0.054 0.072" data-normal="0 0 1">Alavanca</div>
-  <div class="hs dentro" slot="hotspot-bobina" data-position="0.009 0.058 0.022" data-normal="1 0 0">Bobina · curto-circuito</div>
-  <div class="hs dentro" slot="hotspot-bimetal" data-position="0.009 0.027 0.042" data-normal="1 0 0">Bimetal · sobrecarga</div>
-  <div class="hs dentro" slot="hotspot-contatos" data-position="0.009 0.044 0.019" data-normal="1 0 0">Contatos</div>
-  <div class="hs dentro" slot="hotspot-camara" data-position="0.009 0.029 0.014" data-normal="1 0 0">Câmara de extinção</div>
-  <div class="hs dentro" slot="hotspot-borne" data-position="0.009 0.009 0.031" data-normal="1 0 0">Borne</div>
+  <div class="hs" data-k="alavanca" slot="hotspot-alavanca" data-position="0 0.0505 0.0775" data-normal="0 0 1">Alavanca</div>
+  <div class="hs dentro" data-k="bobina" slot="hotspot-bobina" data-position="0.0072 0.066 0.022" data-normal="1 0 0">Bobina · curto-circuito</div>
+  <div class="hs dentro" data-k="contatos" slot="hotspot-contatos" data-position="0.003 0.0495 0.016" data-normal="1 0 0">Contatos</div>
+  <div class="hs dentro" data-k="camara" slot="hotspot-camara" data-position="0.003 0.03 0.02" data-normal="1 0 0">Câmara de extinção</div>
+  <div class="hs dentro" data-k="bimetal" slot="hotspot-bimetal" data-position="0.003 0.026 0.043" data-normal="1 0 0">Bimetal · sobrecarga</div>
+  <div class="hs dentro" data-k="borne" slot="hotspot-borne" data-position="0.005 0.0085 0.031" data-normal="1 0 0">Borne</div>
+  <div class="hs extra" data-k="marcacao" slot="hotspot-marcacao" data-position="0 0.0616 0.0737" data-normal="0 0 1">Marcação</div>
+  <div class="hs extra" data-k="parafuso" slot="hotspot-parafuso" data-position="0 0.0807 0.0512" data-normal="0 0 1">Parafuso Phillips</div>
+  <div class="hs extra" data-k="mecanismo" slot="hotspot-mecanismo" data-position="0.002 0.05 0.047" data-normal="1 0 0">Trava do mecanismo</div>
+  <div class="hs extra" data-k="indicador" slot="hotspot-indicador" data-position="0 0.0339 0.0738" data-normal="0 0 1">Indicador</div>
+  <div class="hs extra" data-k="trilho" slot="hotspot-trilho" data-position="0.02 0.044 -0.004" data-normal="1 0 0">Trilho DIN 35 mm</div>
+  <div class="estado" id="estado"><i></i><span>Ligado · a corrente passa</span></div>
   <button slot="ar-button" id="ar">Ver na mesa</button>
 </model-viewer>
 
-<div class="ctl">
-  <button id="sobre" class="cheio">Sobrecarga</button>
-  <button id="curto" class="cheio">Curto-circuito</button>
-  <button id="liga">Ligar de novo</button>
-  <button id="casca">Fechar a carcaça</button>
-</div>
+<nav class="abas" role="tablist">
+  <button role="tab" aria-selected="true" data-aba="funcionamento">Funcionamento</button>
+  <button role="tab" aria-selected="false" data-aba="dentro">Por dentro</button>
+  <button role="tab" aria-selected="false" data-aba="ficha">Ficha técnica</button>
+</nav>
 
-<section class="passo" aria-live="polite">
-  <h2 id="tit">Escolha um defeito para ver o disjuntor agir</h2>
-  <ol id="lista"><li class="on">Toque em <b>Sobrecarga</b> ou <b>Curto-circuito</b>.</li><li>Use <b>Ver na mesa</b> para colocar a peça na bancada pela câmera.</li></ol>
-  <p class="nota" id="nota"></p>
+<section class="painel" id="p-funcionamento">
+  <div class="bts">
+    <button class="bt cheio" id="sobre">Sobrecarga</button>
+    <button class="bt cheio" id="curto">Curto-circuito</button>
+    <button class="bt" id="liga" disabled>Ligar de novo</button>
+  </div>
+  <div class="cartao" aria-live="polite">
+    <h2 id="tit">A corrente está passando</h2>
+    <ol id="lista"><li class="on">As bolinhas amarelas mostram o caminho da corrente: borne de cima, bobina, contatos, bimetal e borne de baixo.</li><li class="on">Toque em <b>Sobrecarga</b> ou <b>Curto-circuito</b> para ver o disjuntor desarmar.</li></ol>
+    <p class="nota" id="nota"></p>
+  </div>
+  <label class="chk"><input type="checkbox" id="vercorrente" checked> Mostrar a corrente</label>
+  <label class="chk"><input type="checkbox" id="vertampa"> Fechar a tampa lateral</label>
+</section>
+
+<section class="painel" id="p-dentro" hidden>
+  <div class="cartao">
+    <div class="passo-n" id="pn"></div>
+    <h2 id="pt"></h2>
+    <p class="passo-t" id="px"></p>
+    <div class="nav"><button class="bt" id="ant">Anterior</button><button class="bt cheio" id="prox">Próximo</button></div>
+    <div class="pontos" id="pontos"></div>
+  </div>
+  <p class="nota">Arraste o dedo na peça a qualquer momento para olhar de outro lado.</p>
+</section>
+
+<section class="painel" id="p-ficha" hidden>
+  <div class="cartao">
+    <h2>WEG MDW-C16 · código 10076413</h2>
+    <table>
+      <tr><th>Corrente nominal (In)</th><td>16 A</td></tr>
+      <tr><th>Curva de disparo</th><td>C: magnético entre 5 e 10 × In (80 a 160 A)</td></tr>
+      <tr><th>Capacidade de interrupção (NBR NM 60898)</th><td>3 kA em 230/400 V · 5 kA em 127/220 V</td></tr>
+      <tr><th>Tensão máxima de operação</th><td>440 V ca · 250 V cc</td></tr>
+      <tr><th>Vida útil</th><td>4.000 manobras elétricas · 10.000 mecânicas</td></tr>
+      <tr><th>Grau de proteção</th><td>IP20</td></tr>
+      <tr><th>Temperatura ambiente</th><td>−25 a 45 °C</td></tr>
+      <tr><th>Cabos</th><td>1 a 25 mm², rígido ou flexível</td></tr>
+      <tr><th>Ferramenta</th><td>Chave Phillips nº 2</td></tr>
+      <tr><th>Fixação</th><td>Trilho DIN 35 mm</td></tr>
+      <tr><th>Largura · peso</th><td>18 mm por polo · 0,105 kg</td></tr>
+      <tr><th>Normas</th><td>NBR NM 60898 e NBR IEC 60947-2</td></tr>
+    </table>
+    <p class="nota">Fonte: catálogo WEG "Soluções Integradas para Instalações Elétricas" (50009824). Confira sempre a versão mais recente no site da WEG. O modelo 3D é didático: as medidas externas são aproximadas e as peças internas foram simplificadas.</p>
+  </div>
 </section>
 
 <script>
 {
 const mv = document.getElementById('mv');
-const tit = document.getElementById('tit'), lista = document.getElementById('lista'), nota = document.getElementById('nota');
+const $ = id => document.getElementById(id);
+const tit = $('tit'), lista = $('lista'), nota = $('nota'), estado = $('estado');
+
+// ---------- funcionamento ----------
 const roteiros = {
-  Sobrecarga: { t: 'Sobrecarga: o disparo térmico', n: 'Na vida real leva de segundos a minutos, conforme o tamanho da sobrecarga.', p: [
-    [0, 'A corrente passa um pouco do valor nominal por bastante tempo.'],
+  Sobrecarga: { t: 'Sobrecarga: o disparo térmico', n: 'Na vida real leva de segundos a minutos, conforme o tamanho da sobrecarga. Quanto maior a corrente, mais rápido desarma.', p: [
+    [0, 'A corrente fica um pouco acima de 16 A por bastante tempo.'],
     [0.6, 'O bimetal esquenta. As duas lâminas dilatam diferente e ele entorta.'],
-    [2.5, 'O bimetal empurra a barra de disparo e solta o mecanismo.'],
-    [2.8, 'A mola abre o contato e a alavanca desce: circuito desligado.']] },
+    [3.2, 'O bimetal empurra a barra de disparo, que solta a trava do mecanismo.'],
+    [3.5, 'A mola abre o contato, a alavanca desce para O e o indicador fica vermelho.']] },
   CurtoCircuito: { t: 'Curto-circuito: o disparo magnético', n: 'Na vida real acontece em poucos milésimos de segundo. A animação está em câmera lenta.', p: [
-    [0, 'A corrente sobe muitas vezes acima do normal, de uma vez.'],
-    [0.45, 'A bobina cria um campo magnético forte e puxa o êmbolo.'],
-    [0.65, 'O êmbolo bate no contato móvel e abre o circuito. Surge o arco elétrico.'],
-    [0.9, 'A câmara de extinção divide e resfria o arco até ele apagar. A alavanca desce.']] },
-  Ligar: { t: 'Religando', n: 'Antes de religar, descubra e corrija a causa do desligamento.', p: [[0, 'A alavanca sobe, a mola é armada e os contatos fecham.']] },
+    [0, 'A corrente dispara: na curva C, de 5 a 10 vezes 16 A, ou seja, de 80 a 160 A.'],
+    [0.3, 'A bobina cria um campo magnético forte e puxa o êmbolo.'],
+    [0.65, 'O êmbolo bate no contato móvel, que abre. Surge o arco elétrico.'],
+    [0.95, 'O arco corre pelas guias até a câmara de extinção.'],
+    [1.4, 'As placas dividem o arco em pedaços menores, que esfriam e apagam.']] },
+  Ligar: { t: 'Religando', n: 'Antes de religar, descubra e corrija a causa do desligamento.', p: [
+    [0, 'A alavanca sobe para I e arma a mola.'], [0.6, 'Os contatos fecham e a corrente volta a passar.']] },
 };
-let timer = 0, aberto = true, vidro = null;
-function mostra(nome){
+let timer = 0, desligado = false, ocupado = false;
+// durante o defeito a câmera chega perto de onde a ação acontece
+const vistas = { Sobrecarga: ['0 0.036 0.036', '72deg 82deg 0.15m'], CurtoCircuito: ['0 0.047 0.024', '76deg 82deg 0.15m'] };
+function mostra(nome) {
   const r = roteiros[nome]; tit.textContent = r.t; nota.textContent = r.n;
   lista.innerHTML = r.p.map(([, s]) => '<li>' + s + '</li>').join('');
   cancelAnimationFrame(timer);
   const li = [...lista.children], t0 = performance.now();
-  const passo = () => { const t = (performance.now() - t0) / 1000; r.p.forEach(([s], i) => li[i].classList.toggle('on', t >= s)); if (t < 6) timer = requestAnimationFrame(passo); };
+  const passo = () => { const t = (performance.now() - t0) / 1000; r.p.forEach(([s], i) => li[i].classList.toggle('on', t >= s)); if (t < 7) timer = requestAnimationFrame(passo); };
   passo();
 }
-function toca(nome){ mv.animationName = nome; mv.currentTime = 0; mv.play({ repetitions: 1 }); mostra(nome); }
-let desligado = false;
-async function dispara(nome){
-  if (desligado) { mv.animationName = 'Ligar'; mv.currentTime = 0; mv.play({ repetitions: 1 }); await new Promise(r => setTimeout(r, 1300)); }
-  toca(nome); desligado = true;
+function setEstado(on) {
+  estado.classList.toggle('off', !on);
+  estado.querySelector('span').textContent = on ? 'Ligado · a corrente passa' : 'Desligado · sem corrente';
+  $('liga').disabled = on;
 }
-document.getElementById('sobre').onclick = () => dispara('Sobrecarga');
-document.getElementById('curto').onclick = () => dispara('CurtoCircuito');
-document.getElementById('liga').onclick = () => { if (!desligado) return; toca('Ligar'); desligado = false; };
-document.getElementById('casca').onclick = (e) => {
-  if (!vidro) return; aberto = !aberto;
-  vidro.pbrMetallicRoughness.setBaseColorFactor([0.93, 0.94, 0.95, aberto ? 0.22 : 1]);
-  vidro.setAlphaMode(aberto ? 'BLEND' : 'OPAQUE');
-  mv.classList.toggle('fechado', !aberto);
-  e.target.textContent = aberto ? 'Fechar a carcaça' : 'Ver por dentro';
+function toca(nome, vezes = 1) { mv.animationName = nome; mv.currentTime = 0; mv.play(vezes ? { repetitions: vezes } : undefined); }
+const espera = ms => new Promise(r => setTimeout(r, ms));
+async function dispara(nome) {
+  if (ocupado) return; ocupado = true;
+  if (desligado) { toca('Ligar'); await espera(1450); }
+  if (!mv.classList.contains('tour')) { const v = vistas[nome]; mv.cameraTarget = v[0]; mv.cameraOrbit = v[1]; }
+  toca(nome); mostra(nome); desligado = true;
+  await espera(nome === 'Sobrecarga' ? 3500 : 750); setEstado(false); ocupado = false;
+}
+async function religa() {
+  if (!desligado || ocupado) return; ocupado = true;
+  toca('Ligar'); mostra('Ligar'); await espera(1450);
+  desligado = false; setEstado(true); toca('Ligado', 0); ocupado = false;
+  if (!mv.classList.contains('tour')) { mv.cameraTarget = 'auto auto auto'; mv.cameraOrbit = '58deg 76deg auto'; }
+}
+$('sobre').onclick = () => dispara('Sobrecarga');
+$('curto').onclick = () => dispara('CurtoCircuito');
+$('liga').onclick = religa;
+
+// ---------- materiais: tampa e corrente ----------
+let tampa, corrente;
+mv.addEventListener('load', () => {
+  tampa = mv.model.materials.find(m => m.name === 'Tampa');
+  corrente = mv.model.materials.find(m => m.name === 'Corrente');
+});
+$('vertampa').onchange = e => {
+  if (!tampa) return; const f = e.target.checked;
+  tampa.setAlphaMode(f ? 'OPAQUE' : 'BLEND');
+  tampa.pbrMetallicRoughness.setBaseColorFactor([0.874, 0.902, 0.933, f ? 1 : 0.2]);
+  mv.classList.toggle('fechado', f);
 };
-mv.addEventListener('load', () => { vidro = mv.model.materials.find(m => m.name === 'Carcaca'); mv.pause(); });
+$('vercorrente').onchange = e => {
+  if (!corrente) return; const v = e.target.checked;
+  corrente.setAlphaMode(v ? 'OPAQUE' : 'BLEND');
+  corrente.pbrMetallicRoughness.setBaseColorFactor([1, 0.95, 0.63, v ? 1 : 0]);
+  corrente.setEmissiveFactor(v ? [1, 0.83, 0] : [0, 0, 0]);
+};
+
+// ---------- aula guiada (por dentro) ----------
+const passos = [
+  { k: '', t: 'Visão geral', x: 'Este é um minidisjuntor monopolar no padrão do <b>WEG MDW-C16</b>: 18 mm de largura, preso no trilho DIN. A tampa lateral está transparente para você ver por dentro.', alvo: '0 0.045 0.033', orb: '40deg 75deg 0.26m' },
+  { k: 'marcacao', t: 'A marcação da frente', x: '<b>MDW</b> é a linha. <b>C16</b> quer dizer curva C e 16 A. <b>~230/400 V</b> é a tensão. O <b>3000</b> no quadrado é a capacidade de interrupção: 3.000 A (3 kA) pela NBR NM 60898.', alvo: '0 0.05 0.07', orb: '12deg 86deg 0.12m' },
+  { k: 'parafuso', t: 'Bornes e parafusos', x: 'O cabo entra por cima ou por baixo e fica preso na <b>gaiola</b> quando você aperta o parafuso com chave <b>Phillips nº 2</b>. Aceita cabos de 1 a 25 mm².', alvo: '0 0.08 0.038', orb: '62deg 52deg 0.13m' },
+  { k: 'bobina', t: 'Bobina: disparo magnético', x: 'Protege contra <b>curto-circuito</b>. Com corrente muito alta, a bobina vira um ímã forte e puxa o <b>êmbolo</b>, que abre o contato em milésimos de segundo. Na curva C isso acontece entre 5 e 10 vezes a corrente nominal.', alvo: '0 0.062 0.022', orb: '82deg 80deg 0.11m' },
+  { k: 'contatos', t: 'Contatos', x: 'O <b>contato fixo</b> e o <b>contato móvel</b> têm pastilhas de liga de prata. Quando eles se separam com corrente passando, aparece o <b>arco elétrico</b>.', alvo: '0 0.048 0.024', orb: '86deg 84deg 0.1m' },
+  { k: 'camara', t: 'Câmara de extinção', x: 'As <b>guias</b> levam o arco até as <b>placas de aço</b>. Ali ele é dividido em vários arcos pequenos, que esfriam e apagam rápido.', alvo: '0 0.034 0.021', orb: '82deg 86deg 0.1m' },
+  { k: 'bimetal', t: 'Bimetal: disparo térmico', x: 'Protege contra <b>sobrecarga</b>. São duas lâminas de metais diferentes coladas. Quando esquentam, uma dilata mais que a outra e o bimetal entorta até soltar o mecanismo. O <b>parafuso de calibração</b> é ajustado na fábrica.', alvo: '0 0.028 0.042', orb: '80deg 86deg 0.1m' },
+  { k: 'mecanismo', t: 'Mecanismo e alavanca', x: 'A <b>trava</b> segura os contatos fechados. O MDW tem <b>disparo livre</b>: ele desarma mesmo se alguém segurar a alavanca em I. O <b>indicador</b> na frente mostra o estado.', alvo: '0 0.047 0.056', orb: '70deg 80deg 0.13m' },
+  { k: 'trilho', t: 'Fixação no trilho DIN', x: 'O disjuntor encaixa no <b>trilho DIN de 35 mm</b>. Para tirar, puxe a <b>trava de baixo</b> com uma chave de fenda.', alvo: '0 0.04 0.01', orb: '145deg 82deg 0.22m' },
+];
+let ip = 0;
+const pontos = $('pontos'); pontos.innerHTML = passos.map(() => '<i></i>').join('');
+function vaiPara(i) {
+  ip = Math.max(0, Math.min(passos.length - 1, i)); const p = passos[ip];
+  $('pn').textContent = 'Passo ' + (ip + 1) + ' de ' + passos.length; $('pt').textContent = p.t; $('px').innerHTML = p.x;
+  mv.cameraTarget = p.alvo; mv.cameraOrbit = p.orb;
+  document.querySelectorAll('.hs').forEach(h => h.classList.toggle('ativo', h.dataset.k === p.k));
+  [...pontos.children].forEach((d, j) => d.classList.toggle('on', j === ip));
+  $('ant').disabled = ip === 0; $('prox').textContent = ip === passos.length - 1 ? 'Recomeçar' : 'Próximo';
+}
+$('ant').onclick = () => vaiPara(ip - 1);
+$('prox').onclick = () => vaiPara(ip === passos.length - 1 ? 0 : ip + 1);
+
+// ---------- abas ----------
+document.querySelectorAll('.abas button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.abas button').forEach(x => x.setAttribute('aria-selected', x === b));
+  for (const a of ['funcionamento', 'dentro', 'ficha']) $('p-' + a).hidden = a !== b.dataset.aba;
+  const tour = b.dataset.aba === 'dentro'; mv.classList.toggle('tour', tour);
+  if (tour) vaiPara(ip); else { mv.cameraTarget = 'auto auto auto'; mv.cameraOrbit = '58deg 76deg auto'; }
+});
 }
 </script>
 </body>

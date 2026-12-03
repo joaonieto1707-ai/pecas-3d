@@ -2,26 +2,38 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-<title>Disjuntor em holograma</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Minidisjuntor WEG MDW em holograma</title>
 <style>
 /* VOICE: bancada de aula, direto
-   IDEA: a peça saindo do papel da apostila
-   PICTURE: a imagem da câmera em tela cheia, com o disjuntor por cima
+   IDEA: a peça flutuando sobre a folha da apostila, com etiquetas como numa vista explodida
+   PICTURE: a câmera em tela cheia, o disjuntor por cima e os nomes das peças presos nele
    COLOUR and TYPE: azul #1f3a8a, branco, Inter
-   LAYOUT: aviso no topo, botões grandes no rodapé */
+   LAYOUT: aviso no topo, seis botões grandes no rodapé */
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden;background:#000;font:16px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#111827}
 #ar{position:fixed;inset:0}
-.topo{position:fixed;top:0;left:0;right:0;z-index:5;padding:10px 12px;pointer-events:none}
-.aviso{background:#fffffff0;border-radius:12px;padding:8px 12px;font-weight:600;font-size:14px;box-shadow:0 2px 10px #0004}
-.aviso small{display:block;font-weight:500;color:#4b5563;font-size:13px}
-.rod{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:10px 10px calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr;gap:8px;background:linear-gradient(transparent,#0008 35%)}
-button{min-height:48px;border-radius:12px;border:0;background:#fff;color:#1f3a8a;font:700 15px Inter,system-ui,sans-serif;box-shadow:0 2px 8px #0005}
+.topo{position:fixed;top:0;left:0;right:0;z-index:5;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;pointer-events:none}
+.aviso{background:#ffffffef;border-radius:12px;padding:8px 12px;font-weight:600;font-size:15px;box-shadow:0 2px 10px #0004}
+.aviso small{display:block;font-weight:500;color:#374151;font-size:13.5px;margin-top:2px}
+.estado{display:inline-flex;align-items:center;gap:6px;margin-top:8px;background:#ffffffef;border-radius:20px;padding:4px 10px;font-size:13px;font-weight:600}
+.estado i{width:9px;height:9px;border-radius:50%;background:#15803d}
+.estado.off i{background:#b91c1c}
+.rod{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:14px 10px calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:linear-gradient(transparent,#000a 30%)}
+button{min-height:48px;border-radius:12px;border:0;background:#fff;color:#1f3a8a;font:700 14.5px Inter,system-ui,sans-serif;box-shadow:0 2px 8px #0005;padding:0 6px}
 button.cheio{background:#1f3a8a;color:#fff}
-#inicio{position:fixed;inset:0;z-index:10;background:#f3f5f8;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:24px;text-align:center}
-#inicio h1{margin:0;color:#1f3a8a;font-size:28px;line-height:1.1}
+button.on{background:#dbe5ff}
+button:disabled{opacity:.5}
+#nomes{position:fixed;inset:0;z-index:4;pointer-events:none}
+.nm{position:absolute;left:0;top:0;transform:translate(-50%,-130%);background:#fff;color:#1f3a8a;border:1.5px solid #1f3a8a;border-radius:12px;padding:2px 8px;font:700 12px/1.3 Inter,system-ui,sans-serif;white-space:nowrap;box-shadow:0 2px 6px #0004;transition:opacity .2s}
+.nm::after{content:'';position:absolute;left:50%;bottom:-7px;width:2px;height:6px;background:#1f3a8a}
+.nm.ativo{background:#1f3a8a;color:#fff}
+.nm.oculto{opacity:0}
+#inicio{position:fixed;inset:0;z-index:10;background:#f3f5f8;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:24px;text-align:center;overflow:auto}
+#inicio small{color:#4b5563;font-size:13px}
+#inicio h1{margin:0;color:#1f3a8a;font-size:27px;line-height:1.1}
 #inicio p{margin:0;color:#374151}
+#inicio img{width:min(70vw,300px);margin:0 auto;border-radius:6px;box-shadow:0 4px 16px #0002}
 #inicio button{min-height:56px;font-size:17px}
 #inicio .nota{font-size:13px;color:#6b7280}
 .mindar-ui-overlay{display:none!important}
@@ -30,18 +42,23 @@ button.cheio{background:#1f3a8a;color:#fff}
 </head>
 <body>
 <div id="inicio">
-  <h1>Disjuntor em holograma</h1>
-  <p>Deixe a figura <b>DISJUNTOR</b> da apostila na mesa, bem iluminada. Depois aponte a câmera para ela.</p>
+  <small>Peças em 3D · Proteção de circuitos</small>
+  <h1>Minidisjuntor WEG MDW-C16 em holograma</h1>
+  <img src="alvo.png" alt="Figura que a câmera procura">
+  <p>Deixe esta figura da apostila sobre a mesa, bem iluminada. Depois aponte a câmera para ela, um pouco de lado.</p>
   <button id="abrir" class="cheio">Abrir a câmera</button>
   <p class="nota">Se a câmera não abrir, toque nos três pontinhos e escolha "Abrir no Chrome" ou "Abrir no Safari".</p>
 </div>
 <div id="ar"></div>
-<div class="topo"><div class="aviso" id="aviso">Procurando a figura…<small>Mantenha a figura inteira na tela</small></div></div>
+<div id="nomes"></div>
+<div class="topo"><div class="aviso" id="aviso">Procurando a figura…<small>Mantenha a figura inteira na tela</small></div><div class="estado" id="estado"><i></i><span>Ligado · a corrente passa</span></div></div>
 <div class="rod">
   <button id="sobre" class="cheio">Sobrecarga</button>
-  <button id="curto" class="cheio">Curto-circuito</button>
-  <button id="liga">Ligar de novo</button>
-  <button id="casca">Fechar a carcaça</button>
+  <button id="curto" class="cheio">Curto</button>
+  <button id="liga" disabled>Religar</button>
+  <button id="bnomes" class="on">Nomes</button>
+  <button id="bpasso">Peça a peça</button>
+  <button id="btampa">Fechar tampa</button>
 </div>
 
 <script type="module">
@@ -49,62 +66,129 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MindARThree } from '../lib/mindar/mindar-image-three.prod.js';
 {
-const aviso = document.getElementById('aviso');
-const frases = {
-  Sobrecarga: ['Sobrecarga: o bimetal esquenta e entorta…', 'O bimetal solta o mecanismo: o disjuntor desarma.'],
-  CurtoCircuito: ['Curto-circuito: a bobina puxa o êmbolo…', 'O contato abre, o arco vai para a câmara de extinção e apaga.'],
-  Ligar: ['Religado. Antes de religar, corrija a causa do defeito.', ''],
-};
-const fala = (t, s = '') => { aviso.innerHTML = ''; aviso.append(t); if (s) { const m = document.createElement('small'); m.textContent = s; aviso.append(m); } };
+const $ = id => document.getElementById(id);
+const aviso = $('aviso'), estado = $('estado');
+const fala = (t, s = '') => { aviso.textContent = t; if (s) { const m = document.createElement('small'); m.textContent = s; aviso.append(m); } };
 
-let mixer, clips = {}, acao, vidro, desligado = false, aberto = true, achou = false;
+// peças: nome, ponto da etiqueta (mm no modelo), grupo que brilha e explicação
+const pecas = [
+  { n: 'Bornes', p: [5, 8.5, 31], g: 'G_Bornes', x: 'O cabo entra por cima ou por baixo e é preso pelo parafuso Phillips. Aceita de 1 a 25 mm².' },
+  { n: 'Bobina', p: [7.2, 66, 22], g: 'G_Bobina', x: 'Disparo magnético: no curto-circuito vira um ímã forte e puxa o êmbolo.' },
+  { n: 'Contatos', p: [3, 49.5, 16], g: 'G_Contatos', x: 'Fixo e móvel, com pastilhas de liga de prata. Ao abrir com corrente, forma o arco.' },
+  { n: 'Câmara de extinção', p: [3, 30, 20], g: 'G_Camara', x: 'As placas de aço dividem o arco em pedaços menores, que esfriam e apagam.' },
+  { n: 'Bimetal', p: [3, 26, 43], g: 'G_Bimetal', x: 'Disparo térmico: na sobrecarga esquenta, entorta e solta o mecanismo.' },
+  { n: 'Alavanca', p: [0, 50.5, 77.5], g: 'G_Mecanismo', x: 'Liga e desliga. Disparo livre: desarma mesmo se alguém segurar em I.' },
+  { n: 'Trilho DIN', p: [20, 44, -4], g: 'G_Trilho', x: 'Fixação no trilho DIN de 35 mm, com trava embaixo.' },
+];
+const caixaNomes = $('nomes');
+pecas.forEach(pc => { pc.el = document.createElement('div'); pc.el.className = 'nm oculto'; pc.el.textContent = pc.n; pc.mats = []; caixaNomes.append(pc.el); });
+
+let mixer, clips = {}, modelo, tampa, achou = false, nomes = true, passo = -1, desligado = false, ocupado = false;
+
+function destaca(i) { // apaga o brilho da peça anterior e acende a nova
+  pecas.forEach(pc => pc.mats.forEach(m => m.emissive.copy(m.userData.base)));
+  passo = i;
+}
 
 async function iniciar() {
-  document.getElementById('inicio').style.display = 'none';
-  const mind = new MindARThree({ container: document.getElementById('ar'), imageTargetSrc: 'alvo.mind', uiScanning: 'no', uiLoading: 'no', filterMinCF: 0.0001, filterBeta: 0.001 });
+  $('inicio').style.display = 'none';
+  const mind = new MindARThree({ container: $('ar'), imageTargetSrc: 'alvo.mind', uiScanning: 'no', uiLoading: 'no', filterMinCF: 0.0001, filterBeta: 0.001 });
   const { renderer, scene, camera } = mind;
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 2.2));
-  const sol = new THREE.DirectionalLight(0xffffff, 2.2); sol.position.set(0.5, -1, 2); scene.add(sol);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 2.4));
+  const sol = new THREE.DirectionalLight(0xffffff, 2.2); sol.position.set(0.6, -0.8, 2); scene.add(sol);
 
   const gltf = await new GLTFLoader().loadAsync('disjuntor.glb');
-  // deitado sobre a folha, com o lado aberto virado para a câmera, flutuando acima do papel
-  const peca = gltf.scene; peca.rotation.y = -Math.PI / 2;
+  const peca = gltf.scene; peca.rotation.y = -Math.PI / 2; // deitado, com a tampa transparente virada para cima
+  modelo = peca.getObjectByName('Disjuntor');
   const caixa = new THREE.Group(); caixa.add(peca);
-  caixa.scale.setScalar(5.5); caixa.position.set(0.1925, -0.234, 0.1);
-  const anchor = mind.addAnchor(0); anchor.group.add(caixa);
-  peca.traverse(o => { if (o.material && o.material.name === 'Carcaca') vidro = o.material; });
+  caixa.scale.setScalar(5.2); caixa.position.set(0.182, -0.232, 0.125);
+  // sombra suave no papel
+  const cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d');
+  const rg = g.createRadialGradient(64, 64, 4, 64, 64, 64); rg.addColorStop(0, 'rgba(0,0,0,.45)'); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = rg; g.fillRect(0, 0, 128, 128);
+  const sombra = new THREE.Mesh(new THREE.PlaneGeometry(.55, .58), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false }));
+  sombra.position.set(0, 0, .002);
+  const anchor = mind.addAnchor(0); anchor.group.add(sombra, caixa);
+
+  // cada peça destacável ganha materiais próprios, para brilhar sozinha
+  for (const pc of pecas) peca.getObjectByName(pc.g)?.traverse(o => {
+    if (o.isMesh && o.material.emissive) { o.material = o.material.clone(); o.material.userData.base = o.material.emissive.clone(); pc.mats.push(o.material); }
+  });
+  peca.traverse(o => { if (o.material?.name === 'Tampa') tampa = o.material; });
 
   mixer = new THREE.AnimationMixer(peca);
   for (const c of gltf.animations) clips[c.name] = c;
+  toca('Ligado', true);
 
-  anchor.onTargetFound = () => { achou = true; fala('Achei! Toque em Sobrecarga ou Curto-circuito.', 'Gire a folha para ver a peça por outros lados'); };
+  anchor.onTargetFound = () => { achou = true; if (passo < 0) fala('Achei! As bolinhas amarelas mostram a corrente passando.', 'Toque em Sobrecarga ou Curto para ver o disjuntor desarmar.'); };
   anchor.onTargetLost = () => { achou = false; fala('Procurando a figura…', 'Mantenha a figura inteira na tela'); };
 
   try { await mind.start(); }
   catch (e) { fala('Não consegui abrir a câmera.', 'Permita o uso da câmera ou abra o link no Chrome/Safari.'); return; }
-  const relogio = new THREE.Clock();
-  renderer.setAnimationLoop(() => { mixer.update(relogio.getDelta()); renderer.render(scene, camera); });
+  const relogio = new THREE.Clock(), v = new THREE.Vector3();
+  renderer.setAnimationLoop(() => {
+    mixer.update(relogio.getDelta());
+    if (passo >= 0) { const k = .35 + .35 * Math.sin(performance.now() / 220); pecas[passo].mats.forEach(m => m.emissive.setRGB(.15 * k, .35 * k, k)); }
+    renderer.render(scene, camera);
+    // etiquetas presas nas peças
+    const w = innerWidth, h = innerHeight;
+    pecas.forEach((pc, i) => {
+      const mostra = achou && (passo < 0 ? nomes : i === passo);
+      pc.el.classList.toggle('oculto', !mostra); pc.el.classList.toggle('ativo', i === passo);
+      if (!mostra) return;
+      v.set(...pc.p); modelo.localToWorld(v); v.project(camera);
+      pc.el.style.left = ((v.x + 1) / 2 * w) + 'px'; pc.el.style.top = ((1 - v.y) / 2 * h) + 'px';
+    });
+  });
 }
 
-function toca(nome) {
+function toca(nome, loop = false) {
   if (!mixer) return;
   mixer.stopAllAction();
-  acao = mixer.clipAction(clips[nome]); acao.reset(); acao.setLoop(THREE.LoopOnce, 1); acao.clampWhenFinished = true; acao.play();
-  const [a, b] = frases[nome]; fala(a);
-  if (b) setTimeout(() => fala(a, b), nome === 'Sobrecarga' ? 2800 : 900);
+  const a = mixer.clipAction(clips[nome]); a.reset();
+  if (loop) a.setLoop(THREE.LoopRepeat, Infinity); else { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; }
+  a.play();
 }
+const espera = ms => new Promise(r => setTimeout(r, ms));
+function setEstado(on) {
+  estado.classList.toggle('off', !on); estado.querySelector('span').textContent = on ? 'Ligado · a corrente passa' : 'Desligado · sem corrente';
+  $('liga').disabled = on;
+}
+function sairDoPasso() { destaca(-1); $('bpasso').classList.remove('on'); $('bpasso').textContent = 'Peça a peça'; }
 async function dispara(nome) {
-  if (desligado) { toca('Ligar'); await new Promise(r => setTimeout(r, 1300)); }
+  if (!mixer || ocupado) return; ocupado = true; sairDoPasso();
+  if (desligado) { toca('Ligar'); await espera(1450); }
   toca(nome); desligado = true;
+  if (nome === 'Sobrecarga') {
+    fala('Sobrecarga: a corrente passa um pouco do normal por muito tempo.', 'Veja o bimetal esquentando (vermelho) e entortando.');
+    await espera(3450); setEstado(false);
+    fala('O bimetal soltou a trava: o disjuntor desarmou.', 'Na vida real isso leva de segundos a minutos.');
+  } else {
+    fala('Curto-circuito: a corrente sobe de uma vez.', 'A bobina vira ímã (linhas azuis) e puxa o êmbolo.');
+    await espera(750); setEstado(false);
+    await espera(400); fala('O contato abriu e surgiu o arco elétrico.', 'A câmara de extinção divide o arco até ele apagar. Na vida real, em milésimos de segundo.');
+  }
+  ocupado = false;
 }
-document.getElementById('abrir').onclick = iniciar;
-document.getElementById('sobre').onclick = () => dispara('Sobrecarga');
-document.getElementById('curto').onclick = () => dispara('CurtoCircuito');
-document.getElementById('liga').onclick = () => { if (desligado) { toca('Ligar'); desligado = false; } };
-document.getElementById('casca').onclick = (e) => {
-  if (!vidro) return; aberto = !aberto;
-  vidro.opacity = aberto ? 0.3 : 1; vidro.transparent = aberto; vidro.depthWrite = !aberto; vidro.needsUpdate = true;
-  e.target.textContent = aberto ? 'Fechar a carcaça' : 'Ver por dentro';
+async function religa() {
+  if (!desligado || ocupado) return; ocupado = true;
+  toca('Ligar'); fala('Religando.', 'Antes de religar, descubra e corrija a causa do defeito.');
+  await espera(1450); toca('Ligado', true); desligado = false; setEstado(true); ocupado = false;
+}
+$('abrir').onclick = iniciar;
+$('sobre').onclick = () => dispara('Sobrecarga');
+$('curto').onclick = () => dispara('CurtoCircuito');
+$('liga').onclick = religa;
+$('bnomes').onclick = e => { nomes = !nomes; e.target.classList.toggle('on', nomes); };
+$('bpasso').onclick = e => {
+  const i = passo + 1 >= pecas.length ? -1 : passo + 1; destaca(i);
+  e.target.classList.toggle('on', i >= 0);
+  e.target.textContent = i < 0 ? 'Peça a peça' : 'Próxima ' + (i + 1) + '/' + pecas.length;
+  if (i < 0) fala('Toque em Sobrecarga ou Curto para ver o disjuntor desarmar.'); else fala(pecas[i].n, pecas[i].x);
+};
+$('btampa').onclick = e => {
+  if (!tampa) return; const fechar = tampa.opacity < 1;
+  tampa.opacity = fechar ? 1 : 0.2; tampa.transparent = !fechar; tampa.depthWrite = fechar; tampa.needsUpdate = true;
+  e.target.textContent = fechar ? 'Abrir tampa' : 'Fechar tampa';
 };
 }
 </script>
